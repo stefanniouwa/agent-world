@@ -14,7 +14,14 @@ dir="$HOME/.config/agent-world"
 config="$dir/config.json"
 label="tech.stefannio.agent-world"
 plist="$HOME/Library/LaunchAgents/$label.plist"
-node=$(command -v node)
+
+# launchd starts the job with almost no PATH, so a version manager's shim, such as
+# Volta's, finds no Node there and exits 126. Homebrew's link always points at a real one.
+node=/opt/homebrew/bin/node
+if ! env -i HOME="$HOME" "$node" -e "require('node:sqlite')" >/dev/null 2>&1; then
+  echo "The collector needs Homebrew's Node 22.13 or newer at $node. Run \`brew install node\`, then run this again." >&2
+  exit 1
+fi
 
 mkdir -p "$dir" "$HOME/Library/Logs"
 if [ ! -f "$config" ]; then
